@@ -121,7 +121,7 @@
         @keyframes chipIn { from { opacity: 0; transform: translateY(8px); } }
         #chips button {
             background: rgba(255, 255, 255, .05); border: 0; color: #c3c9de; font: inherit; font-size: .75rem;
-            padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s, box-shadow .2s;
+            padding: 6px 12px; border-radius: 999px; cursor: pointer; max-width: 100%; text-wrap: balance; transition: background .2s, color .2s, box-shadow .2s;
         }
         #chips button:hover { background: rgba(255, 255, 255, .13); color: #fff; box-shadow: 0 0 20px rgba(255, 255, 255, .2); }
 
@@ -425,9 +425,41 @@
 
         /* ---------- UI ---------- */
         const stage = $('#stage'), ctxWrap = $('#contextWrap'), ctx = $('#context'), ans = $('#answer'), input = $('#q'), field = $('#field');
-        // Lead with three fixed suggestions; fill remaining slots from unasked questions.
-        const STARTERS = ['Tell me about yourself', 'How can I contact you?', 'What is MuNo-SP?'];
-        const POOL = [...STARTERS, 'What are you working on?', 'Tell me about PitchBench', 'What did you study?', 'Do you make music?',
+        const attractor = {
+            question: 'Tell me about Attractor',
+            answer: 'We build audio world models at Attractor. We’re teaching machines to hear where a sound comes from, how it moves, and what it tells us about the space around it.',
+            url: 'https://attractor.world/'
+        };
+        const research = [
+            {
+                question: 'What is acoustic spatial intelligence?',
+                answer: 'Acoustic spatial intelligence is the ability to make sense of the world through sound. For example, you can hear someone coming around a corner before you see them.',
+                slug: 'the-landscape-of-acoustic-intelligence-for-physical-ai'
+            },
+            {
+                question: 'What is an audio world model?',
+                answer: 'An audio world model learns about the world by listening to it. As someone walks through a room, the model should be able to follow their footsteps and predict what you’ll hear next.',
+                slug: 'audio-world-model'
+            },
+            {
+                question: 'How well do machines understand space from listening?',
+                answer: 'We tested how well audio language models judge direction, distance, and motion. On a left-or-right test, MiDashengLM-Spatial answered 83.3% correctly. A classifier trained on its internal audio features reached 100% on the same recordings.',
+                slug: 'how-well-do-machines-understand-space-from-listening'
+            },
+            {
+                question: 'How well do models understand speech in different places?',
+                answer: 'We tested five speech recognition models in 12 simulated places. The best model’s word error rate rose from 8.1% to 35.1% when the speaker moved from 12.5 cm to half a meter away.',
+                slug: 'voice-ai-in-the-wild'
+            },
+            {
+                question: 'How much faster can a robot find a ringing phone by listening?',
+                answer: 'In 1,000 simulated searches, ideal spatial hearing more than halved the average search time compared with vision alone. We gave the robot the phone’s exact location as soon as it rang.',
+                slug: 'navigation-of-robots-in-a-home'
+            }
+        ];
+        const contactQuestion = 'How can I contact you?';
+        const STARTERS = ['Tell me about yourself', attractor.question];
+        const POOL = [...STARTERS, ...research.map(item => item.question), contactQuestion, 'What is MuNo-SP?', 'What are you working on?', 'What did you study?', 'Do you make music?',
             'What is MusicTwins?', 'Tell me about MuSP-Bench', 'What is InstructFX2FX?', 'Tell me about C-K Git', 'Can AI read music?',
             'What did you do at Berkeley Lab?', 'How do you generate musical supervision?', 'How do you evaluate multimodal models?', 'Which projects use language models?', 'What is Storm?'];
         window.__mldPool = POOL;
@@ -435,7 +467,10 @@
         function renderChips() {
             const asked = new Set(turns.map((t) => cacheKey(t.q)));
             const starters = STARTERS.filter((q) => !asked.has(cacheKey(q)));
-            const pool = POOL.filter((q) => !STARTERS.includes(q) && !asked.has(cacheKey(q)));
+            const available = research.filter(item => !asked.has(cacheKey(item.question)));
+            if (available.length) starters.push(available[Math.floor(Math.random() * available.length)].question);
+            if (!asked.has(cacheKey(contactQuestion))) starters.push(contactQuestion);
+            const pool = POOL.filter((q) => !starters.includes(q) && !asked.has(cacheKey(q)));
             for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
             chipsEl.innerHTML = [...starters, ...pool].slice(0, 5).map((q, n) => `<button type="button" style="--n:${n}">${esc(q)}</button>`).join('');
         }
@@ -680,7 +715,6 @@
                 await setFocus(null, () => { turns.push(t); ans.appendChild(t.el); while (turns.length > MAXTURNS) { turns.shift().el.remove(); } renderChips(); });
                 release(t); // open the answer space after the question movement finishes
             });
-            renderChips();
             setTimeout(() => { field.classList.remove('busy'); field.style.setProperty('--charge', 0); respond(t); }, 180);
         }
 
@@ -728,6 +762,12 @@
         }
 
         function respond(t) {
+            const article = [attractor, ...research].find(item => cacheKey(item.question) === cacheKey(t.q));
+            if (article) {
+                t.source = article.url || 'https://attractor.world/blogposts/' + article.slug;
+                finish(t, article.answer, null);
+                return;
+            }
             const q = t.q, prev = [...turns].reverse().find((x) => x !== t && x.done);
             const greet = /^\s*(hi|hello|hey|yo|hallo|good (morning|evening|afternoon))\b[\s!.?]*$/i.test(q);
             let r = retrieve(q), sel = select(r, greet), augmented = false;
@@ -770,6 +810,10 @@
             const tx = t.el.querySelector('.text');
             tx.classList.remove('wait');
             tx.innerHTML = wordsHTML(text, false);
+            if (t.source) {
+                const label = t.source === attractor.url ? 'Attractor ↗' : 'Read the article ↗';
+                tx.insertAdjacentHTML('beforeend', ' <span><a href="' + esc(t.source) + '" target="_blank" rel="noopener">' + label + '</a></span>');
+            }
             t.streamed = !!settled;
             if (!settled && !reduceMotion && !t.el.classList.contains('hold')) reveal(t);
             t.el.querySelector('.sum').innerHTML = t.sum.split(' ').map((w, i) => `<span style="--w:${i}">${esc(w)}</span>`).join(' ');
