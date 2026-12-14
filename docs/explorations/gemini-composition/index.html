@@ -57,7 +57,7 @@
             <a class="back" href="/explorations/">← All explorations</a>
             <h1>Can state-of-the-art audio language models dissect my composition?</h1>
             <div class="prose">
-                <p>I asked five audio language models to “identify all audible sound sources in each section, including background and overlapping sources” in a piece I composed. The best score was 5.5 out of 16.</p>
+                <p>I asked six audio language models to “identify all audible sound sources in each section, including background and overlapping sources” in a piece I composed. The best score was 5.5 out of 16.</p>
                 <audio controls preload="metadata" aria-label="My composition" style="width: 100%; margin-bottom: 28px;">
                     <source src="/public/assets/audio/MilanLiessensDujardin_carte_blanche.mp3" type="audio/mpeg">
                     <a href="/public/assets/audio/MilanLiessensDujardin_carte_blanche.mp3">Listen to the piece</a>.
@@ -69,12 +69,13 @@
                         <tr><th scope="row">Gemini 4 Argon</th><td>5.5</td><td>34.4%</td></tr>
                         <tr><th scope="row">Meta Muse Wonder</th><td>4.5</td><td>28.1%</td></tr>
                         <tr><th scope="row">Qwen3.8 Omni Flash</th><td>3.5</td><td>21.9%</td></tr>
+                        <tr><th scope="row">GPT-6.3 Astra High</th><td>3</td><td>18.8%</td></tr>
                         <tr><th scope="row">Xiaomi MiMo-V2.6-Pro</th><td>3</td><td>18.8%</td></tr>
                         <tr><th scope="row">Perceptron Mk1.5</th><td>3</td><td>18.8%</td></tr>
                     </tbody>
                 </table>
                 <details>
-                    <summary>Results for each sound</summary>
+                    <summary>Results for each sound from the original five models</summary>
                 <div class="results-scroll" role="region" aria-label="Scores for each sound" tabindex="0">
                     <table class="sound-analysis source-scores">
                         <thead><tr><th scope="col">Sound</th><th scope="col">Qwen3.8 Omni Flash</th><th scope="col">Xiaomi MiMo-V2.6-Pro</th><th scope="col">Meta Muse Wonder</th><th scope="col">Perceptron Mk1.5</th><th scope="col">Gemini 4 Argon</th></tr></thead>
@@ -103,9 +104,9 @@
                 <p>They also missed the frogs, the donkey Balthazar, the rocket engine, the playing cards being shuffled, and the magical musical flourish. All, except Gemini 4 Argon, also missed the accordion.</p>
                 <p>Balthazar was variously described as human screaming, a siren, or other animals. He too, he told me, felt let down by the technology. Imagine he had been calling 911 and an audio-language model picked up the phone!</p>
 
-                <p><a href="/public/assets/contents/audio-model-responses.pdf" target="_blank" rel="noopener">Read all model responses (PDF)</a></p>
+                <p><a href="/public/assets/contents/audio-model-responses.pdf" target="_blank" rel="noopener">Read the original five models’ responses (PDF)</a></p>
 
-                <p>The results made me wonder whether my composition style was maybe out of distribution for the models. I therefore decided to ask a simpler question: "What time signature is my improvisation in?"</p>
+                <p>The results made me wonder whether my composition style was maybe out of distribution for the models. I therefore decided to ask the original five models a simpler question: "What time signature is my improvisation in?"</p>
                 <audio controls preload="metadata" aria-label="My improvisation" style="display: block; width: 100%; margin-bottom: 40px;">
                     <source src="/public/assets/audio/MilanLiessensDujardin_expressionistic_prelude.m4a" type="audio/mp4">
                     Your browser does not support the audio element.
